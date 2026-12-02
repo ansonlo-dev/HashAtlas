@@ -4,7 +4,7 @@
 
 [![HashAtlas project banner showing the study scope: 975,494 Bitcoin blocks, 17 years and 27 economies](web/public/og.png)](https://cds3004.ansonlo.dev/)
 
-**[Open the live dashboard](https://cds3004.ansonlo.dev/)** · [Sample slides](#sample-slides) · [Reproduce the analysis](#reproduce)
+**[Open the live dashboard](https://cds3004.ansonlo.dev/)** · [Research figures](#research-figures) · [Sample slides](#sample-slides) · [Reproduce the analysis](#reproduce)
 
 HashAtlas uses 975,494 Bitcoin blocks from 3 January 2009 to 11 November 2026 to study how miners build blocks, how mining changed across hardware eras, and how electricity prices affect the choice to mine solo, join a pool, or switch off. The model evaluation uses a 31 October 2026 cutoff, with November blocks reserved for the post-freeze demonstration. [Analysis configuration](configs/config.yaml)
 
@@ -17,7 +17,19 @@ HashAtlas uses 975,494 Bitcoin blocks from 3 January 2009 to 11 November 2026 to
 
 ## Dashboard demo
 
+<a href="https://cds3004.ansonlo.dev/#/overview"><img src="images/web-1440-overview.png" width="600" alt="Deployed HashAtlas Overview showing Bitcoin hash rate, mining eras, pool market share and solo-mining odds"></a>
+
 Open the live Cloudflare Workers dashboard to [see the Overview](https://cds3004.ansonlo.dev/#/overview), [inspect post-freeze blocks](https://cds3004.ansonlo.dev/#/radar), [change a block's fingerprint](https://cds3004.ansonlo.dev/#/simulator), [compare mining costs across 27 economies](https://cds3004.ansonlo.dev/#/advisor), or [explore scenarios for the 2028 halving](https://cds3004.ansonlo.dev/#/future). [Deployment configuration](web/wrangler.jsonc)
+
+[Mobile Overview screenshot](images/web-390-overview.png)
+
+## Research figures
+
+[![Model comparison on the sealed test set, with the decision tree leading on macro-F1](images/f07_model_comparison.png)](images/f07_model_comparison.png)
+
+[![Timeline comparing the era assignments from Ward linkage, K-means and DBSCAN with documented hardware eras](images/f13_eras_timeline.png)](images/f13_eras_timeline.png)
+
+[Pool similarity dendrogram](images/f14_pool_dendrogram.png) · [Apriori rules](images/f15_rules.png) · [Solo-mining odds](images/f03_solo_odds.png) · [Miner Advisor results](images/f16_advisor.png) · [Future Lab scenarios](images/f17_future.png)
 
 <!-- KEY RESULTS START -->
 ## Key results
