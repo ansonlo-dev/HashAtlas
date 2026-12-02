@@ -68,37 +68,73 @@ The Miner Advisor uses 30-day network averages through 31 October 2026. The Over
 |---|---|
 | Public GitHub repository | [ansonlo-dev/HashAtlas](https://github.com/ansonlo-dev/HashAtlas) |
 | Team membership and roles | [Team HashAtlas (five members)](configs/team.json) |
-| Agent-use trajectories | [Per-member index](agent_trajectories/README.md) |
 
 ## Declaration of Use of AI-agent
 
-We, LO Chi Kong, POON Tsz Chun, SUBEDI Anukaran, YE Xiaochen and LO Ka Hung, declare that generative artificial
-intelligence (GAI) tools were used to prepare the submitted work for CDS3004 Data Mining at Lingnan University
-(2026/27 Term 1), Group D’s HashAtlas group project.
+We, LO Chi Kong, LO Ka Hung, POON Tsz Chun, SUBEDI Anukaran and YE Xiaochen, declare that
+generative artificial intelligence (GAI) tools were used to prepare the submitted work for CDS3004 Data
+Mining at Lingnan University (2026/27 Term 1), Group D’s HashAtlas group project.
 
-**Tools and material incorporated.** Anthropic Claude Code helped explore project alternatives and generated
-initial implementations for data acquisition and preparation, modelling and evaluation, and parts of the dashboard
-and presentation. The project retains AI-generated and AI-revised code and text from this work. OpenAI Codex
-assisted with revisions to the README and presentation, and drafted and integrated this declaration.
-The introduction video on slide 2 uses Microsoft Edge neural text-to-speech (the `en-US-SteffanNeural` voice)
-via `edge-tts` to synthesise narration from the video script.
-[Claude Code](https://code.claude.com/docs/en/overview) · [OpenAI Codex](https://openai.com/codex/) · [Video narration source](presentation/video/README.md)
+Various tooling and resources have been used during the development of this project. In
+particular, Anthropic’s Claude Code was used to brainstorm and prototype solutions across the
+data collection/processing, analysis and assessment (including some of the Dashboard and Presentation).
+As a consequence, the repository contains AI authored and AI-modified content as part of this project.
+OpenAI’s Codex has been similarly used to edit the README, Presentation. A narrated Intro (Slide 2) has
+been created using Microsoft Edge neural text-to-speech via the `edge-tts` module to generate audio
+from the text of the Intro using the `en-US-SteffanNeural` voice. See section 18 for tooling used.
 
-**Examples of instructions given.** We asked Claude Code to explore a Bitcoin project on solo mining, electricity
-prices across economies and the GPU and ASIC eras, then to consider how much future analysis to include. We asked
-Codex to revise the presentation while retaining its theme and to prepare the AI-use declaration using the
-University’s GAI guidelines. These are paraphrases of project prompts.
+Some prompts to Claude Code were to research the topic of solo mining of Bitcoin, compare electricity
+costs in various countries, discuss the role of GPUs and ASICs in mining, and decide how much future
+analysis to include. For Codex we required it to revise the presentation.
 
-**Review and responsibility.** The team chose the Bitcoin topic and takes responsibility for the research questions,
-method choices, source attribution and conclusions. The project records corrections to agent-assisted work. For
-example, we changed the data source when automated retries failed after the download quota was exhausted and
-checked for missing block heights. We also revised the association-rule thresholds after an initial run returned
-zero rules and tested the Future Lab method against historical data. The team is responsible for checking the
-accuracy, possible bias and reuse rights of material retained from AI outputs.
+**Review and responsibility.** On the topic of Bitcoin, the team will take responsibility for the questions
+asked, methods employed, citation of sources and conclusions drawn. They will need to review AI
+generated content retained in their work to ensure correctness, identify any bias and confirm licencing.
 
-The trajectory index identifies where each member’s own record of tools, prompts, responses and revisions belongs
-for the course submission. [Agent-use trajectory index](agent_trajectories/README.md) ·
-[Lingnan University GAI Guidelines and Best Practices](https://www.ln.edu.hk/cital/generative-artificial-intelligence/gai-guidelines-best-practices)
+### Verification of agent outputs
+
+Below is a summary of the changes required following the identification of shortcomings when working
+with agents.
+
+- One iteration calculated the macro-F1 score across every pool, even those no longer active. This was
+  amended by the Reviewers to restrict to active pools within the study window (i.e. you still incur an
+  error if you predict a pool that has disappeared).
+- A trial of association mining found no associations (confidence threshold 50%), given the low base
+  rates of 1-30%. So the threshold was derived from the base rates and we introduced the concept of
+  contrast mining within each pool.
+- Previous iteration of the Future Lab over-predicted the rate of increase in hashrate in its own backtest.
+  The length of the resampling period is determined via the backtest and the shortfall quantified.
+- Once we hit our free data quota mid-download, the agent would continue retrying silently and receive
+  HTTP 402 responses. We moved to mempool.space for blocks post-2019 and checked that we hadn’t
+  missed any blocks.
+
+An independent check using hashatlas verify (`uv run hashatlas verify`) has also been carried out,
+recomputing key results through separate code paths, giving **17/17 successful tests**.
+
+| Check | Result |
+|---|---|
+| test macro-F1 from saved predictions | pass |
+| test accuracy from saved predictions | pass |
+| confusion matrix sums to test blocks | pass |
+| no label-source / time features in model | pass |
+| train < validation < test < new (no overlap) | pass |
+| model choice frozen before test evaluation | pass |
+| root split Gini reduction | pass |
+| exported tree (web simulator) == fitted tree | pass |
+| transactions count | pass |
+| Apriori brute-force check (stage) passed | pass |
+| top rule confidence | pass |
+| hash price (USD/TH/day) on freeze day | pass |
+| subsidy follows 50 BTC / 2^(height // 210000) | pass |
+| solo P(block in a year), Bitaxe | pass |
+| tag labeller precision >= 99% when a tag is found | pass |
+| no missing or duplicate heights | pass |
+| web models.json matches test metrics | pass |
+
+Unit tests are carried out using `uv run pytest`. Tests cover bit decomposition, excluding leakages,
+generating relative-to-day variables and comparing Apriori to a full brute force search. There are also
+tests of impurity functions, miner’s return and the bootstrap. Tests of the dashboard and a webtest are
+included.
 
 ## Requirements
 
@@ -156,7 +192,6 @@ tests/              unit tests (bit decomposition, leakage, Apriori vs brute for
 artifacts/          evidence files (JSON/CSV)        models/   fitted pipelines (joblib)
 notebooks/          executed walkthrough notebook     web/      React + TypeScript + ECharts dashboard
 presentation/       HashAtlas.pptx/.pdf, script, timing, build/
-agent_trajectories/  per-member trajectory index
 ```
 
 ## Data sources and terms
